@@ -1,13 +1,16 @@
-"""Tema visual de Norte 30X — dark + verde neón "Ferxxo" + glass (Apple Liquid Glass).
+"""Tema visual del agente de onboarding 30X — dark + verde neón "Ferxxo" + glass (Apple Liquid Glass).
 
 Toda la apariencia vive aquí: una hoja de estilos inyectada con CSS + helpers de render
 (orbe/saludo, barra superior compacta y los chips de sugerencias sobre el input).
+El nombre del asistente sale de `config.ASSISTANT_NAME` (cámbialo en una línea).
 Para cambiar el verde exacto, edita las variables `--neon*` en `:root`.
 """
 
 from __future__ import annotations
 
 import streamlit as st
+
+from src import config
 
 THEME_CSS = """
 <style>
@@ -46,42 +49,42 @@ p, li, span, label{ color:var(--text); }
 a{ color:var(--neon) !important; }
 
 /* ---------- Hero (estado inicial) ---------- */
-.norte-hero{ text-align:center; padding:2.2rem 0 1.1rem; }
-.norte-orb{
+.rumbo-hero{ text-align:center; padding:2.2rem 0 1.1rem; }
+.rumbo-orb{
   width:128px; height:128px; border-radius:50%; margin:0 auto 1.6rem; position:relative;
   background:radial-gradient(circle at 33% 28%, #f1ffd0 0%, var(--neon) 24%,
             var(--neon-deep) 56%, #073d12 80%, #021a0a 100%);
   box-shadow:0 0 72px 14px var(--glow),
              inset -8px -10px 30px rgba(0,0,0,.55),
              inset 8px 8px 26px rgba(255,255,255,.18);
-  animation:norteFloat 5s ease-in-out infinite;
+  animation:rumboFloat 5s ease-in-out infinite;
 }
-.norte-orb::after{
+.rumbo-orb::after{
   content:""; position:absolute; inset:0; border-radius:50%;
   background:radial-gradient(circle at 70% 78%, var(--glow), transparent 46%);
   mix-blend-mode:screen;
 }
-@keyframes norteFloat{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-12px) } }
-.norte-greet{ color:var(--text-dim); font-size:1rem; margin-bottom:.35rem; }
-.norte-title{
+@keyframes rumboFloat{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-12px) } }
+.rumbo-greet{ color:var(--text-dim); font-size:1rem; margin-bottom:.35rem; }
+.rumbo-title{
   font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:2.7rem;
   line-height:1.05; color:#fff; margin:0;
 }
-.norte-sub{ color:var(--text-dim); margin-top:.9rem; font-size:.95rem; }
-.norte-sub b{ color:var(--neon-soft); }
+.rumbo-sub{ color:var(--text-dim); margin-top:.9rem; font-size:.95rem; }
+.rumbo-sub b{ color:var(--neon-soft); }
 
 /* ---------- Barra superior (cuando ya hay conversación) ---------- */
-.norte-topbar{ display:flex; align-items:center; gap:.55rem; justify-content:center; padding:.2rem 0 1.1rem; }
-.norte-orb-mini{
+.rumbo-topbar{ display:flex; align-items:center; gap:.55rem; justify-content:center; padding:.2rem 0 1.1rem; }
+.rumbo-orb-mini{
   width:28px; height:28px; border-radius:50%;
   background:radial-gradient(circle at 33% 28%, #f1ffd0, var(--neon) 30%, var(--neon-deep) 66%, #052b0e 100%);
   box-shadow:0 0 16px 3px var(--glow);
 }
-.norte-topbar b{ font-family:'Space Grotesk',sans-serif; color:#fff; letter-spacing:.02em; }
-.norte-topbar span{ color:var(--text-dim); font-size:.85rem; }
+.rumbo-topbar b{ font-family:'Space Grotesk',sans-serif; color:#fff; letter-spacing:.02em; }
+.rumbo-topbar span{ color:var(--text-dim); font-size:.85rem; }
 
 /* ---------- Sugerencias (chips glass sobre el input) ---------- */
-.norte-chips-hint{
+.rumbo-chips-hint{
   text-align:center; color:var(--text-dim); font-size:.82rem;
   margin:.2rem 0 .55rem; letter-spacing:.02em;
 }
@@ -148,44 +151,28 @@ a{ color:var(--neon) !important; }
 }
 
 /* ---------- Indicador "escribiendo…" + cursor de streaming ---------- */
-.norte-typing{ display:inline-flex; gap:5px; align-items:center; padding:.25rem 0; }
-.norte-typing span{
+.rumbo-typing{ display:inline-flex; gap:5px; align-items:center; padding:.25rem 0; }
+.rumbo-typing span{
   width:8px; height:8px; border-radius:50%; background:var(--neon);
-  box-shadow:0 0 8px var(--glow); animation:norteBlink 1.2s infinite ease-in-out;
+  box-shadow:0 0 8px var(--glow); animation:rumboBlink 1.2s infinite ease-in-out;
 }
-.norte-typing span:nth-child(2){ animation-delay:.2s; }
-.norte-typing span:nth-child(3){ animation-delay:.4s; }
-@keyframes norteBlink{ 0%,80%,100%{ opacity:.3; transform:translateY(0) } 40%{ opacity:1; transform:translateY(-3px) } }
-.norte-cursor{
+.rumbo-typing span:nth-child(2){ animation-delay:.2s; }
+.rumbo-typing span:nth-child(3){ animation-delay:.4s; }
+@keyframes rumboBlink{ 0%,80%,100%{ opacity:.3; transform:translateY(0) } 40%{ opacity:1; transform:translateY(-3px) } }
+.rumbo-cursor{
   display:inline-block; width:7px; height:1.05em; background:var(--neon);
   margin-left:3px; border-radius:2px; vertical-align:-2px;
-  box-shadow:0 0 8px var(--glow); animation:norteCursor 1s steps(2) infinite;
+  box-shadow:0 0 8px var(--glow); animation:rumboCursor 1s steps(2) infinite;
 }
-@keyframes norteCursor{ 0%,100%{ opacity:1 } 50%{ opacity:0 } }
+@keyframes rumboCursor{ 0%,100%{ opacity:1 } 50%{ opacity:0 } }
 
 #MainMenu, footer{ visibility:hidden; }
 </style>
 """
 
-_HERO_HTML = """
-<div class="norte-hero">
-  <div class="norte-orb"></div>
-  <div class="norte-greet">Hola 👋</div>
-  <h1 class="norte-title">¿En qué te puedo<br>ayudar hoy?</h1>
-  <div class="norte-sub">Soy <b>Norte</b>, tu guía de onboarding de 30X · respondo solo con los documentos internos.</div>
-</div>
-"""
-
-_TOPBAR_HTML = """
-<div class="norte-topbar">
-  <div class="norte-orb-mini"></div>
-  <b>Norte</b><span>· onboarding 30X</span>
-</div>
-"""
-
 # Indicador de "escribiendo…" (mientras carga) y cursor de streaming (mientras responde).
-TYPING_HTML = '<div class="norte-typing"><span></span><span></span><span></span></div>'
-CURSOR_HTML = '<span class="norte-cursor"></span>'
+TYPING_HTML = '<div class="rumbo-typing"><span></span><span></span><span></span></div>'
+CURSOR_HTML = '<span class="rumbo-cursor"></span>'
 
 
 def inject_theme() -> None:
@@ -195,12 +182,30 @@ def inject_theme() -> None:
 
 def render_hero() -> None:
     """Estado inicial: orbe verde + saludo grande."""
-    st.markdown(_HERO_HTML, unsafe_allow_html=True)
+    st.markdown(
+        f"""
+<div class="rumbo-hero">
+  <div class="rumbo-orb"></div>
+  <div class="rumbo-greet">Hola 👋</div>
+  <h1 class="rumbo-title">¿En qué te puedo<br>ayudar hoy?</h1>
+  <div class="rumbo-sub">Soy <b>{config.ASSISTANT_NAME}</b>, tu guía de onboarding de 30X · respondo solo con los documentos internos.</div>
+</div>
+""",
+        unsafe_allow_html=True,
+    )
 
 
 def render_topbar() -> None:
     """Barra compacta para cuando ya hay conversación."""
-    st.markdown(_TOPBAR_HTML, unsafe_allow_html=True)
+    st.markdown(
+        f"""
+<div class="rumbo-topbar">
+  <div class="rumbo-orb-mini"></div>
+  <b>{config.ASSISTANT_NAME}</b><span>· onboarding 30X</span>
+</div>
+""",
+        unsafe_allow_html=True,
+    )
 
 
 def suggestion_chips(items: list[tuple[str, str]]) -> str | None:
@@ -209,7 +214,7 @@ def suggestion_chips(items: list[tuple[str, str]]) -> str | None:
     `items` = lista de (etiqueta_corta, pregunta_completa). Devuelve la pregunta
     completa si se hizo clic en un chip, o None.
     """
-    st.markdown('<p class="norte-chips-hint">Prueba preguntando…</p>', unsafe_allow_html=True)
+    st.markdown('<p class="rumbo-chips-hint">Prueba preguntando…</p>', unsafe_allow_html=True)
     cols = st.columns(len(items))
     clicked: str | None = None
     for col, (label, question) in zip(cols, items):

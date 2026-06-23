@@ -1,4 +1,4 @@
-"""Norte 30X — agente conversacional de onboarding (RAG sobre documentos internos)."""
+"""Agente de onboarding de 30X — RAG conversacional sobre documentos internos."""
 
 import os
 

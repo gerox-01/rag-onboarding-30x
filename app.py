@@ -1,4 +1,4 @@
-"""Norte 30X — interfaz de chat de onboarding (Streamlit).
+"""Agente de onboarding de 30X — interfaz de chat (Streamlit).
 
 Cumple:
   RF-02  memoria de conversación (st.session_state + history-aware retriever)
@@ -40,8 +40,8 @@ from src.ui import (  # noqa: E402
 #  Configuración de página
 # ----------------------------------------------------------------------------- #
 st.set_page_config(
-    page_title="Norte · Onboarding 30X",
-    page_icon="🧭",
+    page_title=f"{config.ASSISTANT_NAME} · Onboarding 30X",
+    page_icon=config.ASSISTANT_EMOJI,
     layout="centered",
     initial_sidebar_state="expanded",
 )
@@ -94,7 +94,7 @@ def render_sources(context_docs) -> None:
 #  Sidebar
 # ----------------------------------------------------------------------------- #
 with st.sidebar:
-    st.markdown("## 🧭 Norte · Onboarding 30X")
+    st.markdown(f"## {config.ASSISTANT_EMOJI} {config.ASSISTANT_NAME} · Onboarding 30X")
     st.caption("Primer punto de contacto para gente nueva en 30X.")
     st.divider()
 
@@ -125,7 +125,7 @@ prompt = typed or pending
 if st.session_state.messages:
     render_topbar()
     for message in st.session_state.messages:
-        avatar = "🧭" if message["role"] == "assistant" else None
+        avatar = config.ASSISTANT_EMOJI if message["role"] == "assistant" else None
         with st.chat_message(message["role"], avatar=avatar):
             st.markdown(message["content"])
 elif not prompt:
@@ -148,7 +148,7 @@ if prompt:
     # Capa de moderación (RF: defensa anti prompt-injection)
     is_safe, _reason = moderate(prompt)
 
-    with st.chat_message("assistant", avatar="🧭"):
+    with st.chat_message("assistant", avatar=config.ASSISTANT_EMOJI):
         if not is_safe:
             st.markdown(BLOCKED_MESSAGE)
             answer = BLOCKED_MESSAGE

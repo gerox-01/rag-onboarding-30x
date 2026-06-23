@@ -1,4 +1,4 @@
-"""Cadena RAG conversacional de Norte 30X.
+"""Cadena RAG conversacional del agente de onboarding de 30X.
 
 Arquitectura (LCEL, totalmente trazable en LangSmith):
 
@@ -10,7 +10,7 @@ Arquitectura (LCEL, totalmente trazable en LangSmith):
         ▼  retriever FAISS (top-k)
     recupera fragmentos relevantes de los 3 documentos
         │
-        ▼  create_stuff_documents_chain (QA_SYSTEM_PROMPT)
+        ▼  create_stuff_documents_chain (build_qa_system_prompt)
     genera respuesta fundamentada + escalado (RF-01 / RF-03)
 
 Cada paso aparece como un span en LangSmith cuando el tracing está activo.
@@ -25,7 +25,7 @@ from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_google_genai import ChatGoogleGenerativeAI, GoogleGenerativeAIEmbeddings
 
 from src import config
-from src.prompts import CONTEXTUALIZE_SYSTEM_PROMPT, QA_SYSTEM_PROMPT
+from src.prompts import CONTEXTUALIZE_SYSTEM_PROMPT, build_qa_system_prompt
 
 
 def get_embeddings() -> GoogleGenerativeAIEmbeddings:
@@ -77,7 +77,7 @@ def build_chain():
     # 2) Genera la respuesta fundamentada con el contexto recuperado.
     qa_prompt = ChatPromptTemplate.from_messages(
         [
-            ("system", QA_SYSTEM_PROMPT),
+            ("system", build_qa_system_prompt()),
             MessagesPlaceholder("chat_history"),
             ("human", "{input}"),
         ]

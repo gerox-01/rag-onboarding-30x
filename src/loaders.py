@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+# pyrefly: ignore [missing-import]
 import pdfplumber
 from langchain_core.documents import Document
 

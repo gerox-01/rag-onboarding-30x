@@ -1,4 +1,4 @@
-"""Configuración central de Norte 30X.
+"""Configuración central del agente de onboarding de 30X.
 
 Lee la configuración desde variables de entorno. En local se cargan desde `.env`;
 en Streamlit Community Cloud `app.py` inyecta `st.secrets` en `os.environ` ANTES de
@@ -12,7 +12,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-# Carga .env si existe (no-op en producción donde no hay archivo).
+# Carga .env si existe
 load_dotenv()
 
 # --- Rutas del proyecto ---
@@ -27,13 +27,14 @@ EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "models/gemini-embedding-001")
 LLM_TEMPERATURE = float(os.getenv("LLM_TEMPERATURE", "0.2"))
 RETRIEVAL_K = int(os.getenv("RETRIEVAL_K", "5"))
 
+# --- Identidad del asistente (cámbialo en una línea, aquí o vía ASSISTANT_NAME en .env) ---
+ASSISTANT_NAME = os.getenv("ASSISTANT_NAME", "Rumbo")
+ASSISTANT_EMOJI = os.getenv("ASSISTANT_EMOJI", "🧭")
+
 # --- Flag de UI: mostrar el panel "Fuentes consultadas" bajo cada respuesta ---
-# Por defecto OFF. Para activarlo (p.ej. en la demo del video): SHOW_SOURCES=true
-# en `.env` (local) o en los Secrets de Streamlit Cloud (y redesplegar).
 SHOW_SOURCES = os.getenv("SHOW_SOURCES", "false").lower() == "true"
 
 # --- Observabilidad: normaliza nombres viejos/nuevos de LangSmith ---
-# LangChain acepta LANGCHAIN_* (clásico) y LANGSMITH_* (nuevo). Soportamos ambos.
 if os.getenv("LANGSMITH_API_KEY") and not os.getenv("LANGCHAIN_API_KEY"):
     os.environ["LANGCHAIN_API_KEY"] = os.environ["LANGSMITH_API_KEY"]
 if os.getenv("LANGSMITH_TRACING") and not os.getenv("LANGCHAIN_TRACING_V2"):

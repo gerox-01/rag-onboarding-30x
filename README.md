@@ -1,4 +1,4 @@
-# 🧭 Norte — Agente de onboarding de 30X
+# 🧭 Rumbo — Agente de onboarding de 30X
 
 Agente conversacional que funciona como **primer punto de contacto para gente nueva en 30X**.
 Responde preguntas sobre la organización basándose **exclusivamente** en los documentos internos

@@ -158,7 +158,8 @@ if prompt:
                             yield chunk["answer"]
 
                 answer = st.write_stream(stream())
-                render_sources(sources)
+                if config.SHOW_SOURCES:
+                    render_sources(sources)
             except Exception as exc:  # noqa: BLE001
                 answer = (
                     "Ups, tuve un problema procesando tu pregunta. "

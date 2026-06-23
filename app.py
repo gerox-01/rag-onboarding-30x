@@ -25,7 +25,7 @@ from langchain_core.messages import AIMessage, HumanMessage  # noqa: E402
 from src import config  # noqa: E402
 from src.rag import build_chain  # noqa: E402
 from src.security import BLOCKED_MESSAGE, moderate  # noqa: E402
-from src.ui import inject_theme, render_hero, render_topbar  # noqa: E402
+from src.ui import inject_theme, render_hero, render_topbar, suggestion_chips  # noqa: E402
 
 # ----------------------------------------------------------------------------- #
 #  Configuración de página
@@ -39,12 +39,12 @@ st.set_page_config(
 
 inject_theme()
 
+# (etiqueta corta del chip, pregunta completa que se envía al hacer clic)
 EXAMPLES = [
-    "¿Qué es 30X, quiénes lo fundaron y en qué países tiene presencia?",
-    "¿Cuáles son las herramientas que usa el equipo y para qué sirve cada una?",
-    "Acabo de entrar. ¿Qué se espera de mí esta primera semana?",
-    "¿Cómo funciona una cohorte de programa online de principio a fin?",
-    "¿A quién le escribo si tengo un bloqueo técnico?",
+    ("¿Qué es 30X?", "¿Qué es 30X, quiénes lo fundaron y en qué países tiene presencia?"),
+    ("Herramientas", "¿Cuáles son las herramientas que usa el equipo y para qué sirve cada una?"),
+    ("Mi primera semana", "Acabo de entrar al equipo. ¿Qué se espera de mí esta primera semana?"),
+    ("¿A quién acudo?", "¿A quién le escribo si tengo un bloqueo técnico?"),
 ]
 
 
@@ -89,12 +89,6 @@ with st.sidebar:
     st.caption("Primer punto de contacto para gente nueva en 30X.")
     st.divider()
 
-    st.markdown("**Prueba con una pregunta:**")
-    for i, example in enumerate(EXAMPLES):
-        if st.button(example, key=f"ex_{i}", use_container_width=True):
-            st.session_state.pending = example
-
-    st.divider()
     if st.button("🗑️ Limpiar conversación", use_container_width=True):
         st.session_state.messages = []
         st.rerun()
@@ -113,22 +107,25 @@ with st.sidebar:
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-if not st.session_state.messages:
-    render_hero()
-else:
+# Leemos el input (Streamlit lo ancla abajo) ANTES de decidir el render, para no
+# mostrar el hero cuando ya viene una pregunta en camino (chip o texto escrito).
+pending = st.session_state.pop("pending", None)
+typed = st.chat_input("Escribe tu pregunta sobre 30X…")
+prompt = typed or pending
+
+if st.session_state.messages:
     render_topbar()
     for message in st.session_state.messages:
         avatar = "🧭" if message["role"] == "assistant" else None
         with st.chat_message(message["role"], avatar=avatar):
             st.markdown(message["content"])
-
-
-# ----------------------------------------------------------------------------- #
-#  Entrada del usuario (input directo o ejemplo del sidebar)
-# ----------------------------------------------------------------------------- #
-prompt = st.chat_input("Escribe tu pregunta sobre 30X…")
-if not prompt and st.session_state.get("pending"):
-    prompt = st.session_state.pop("pending")
+elif not prompt:
+    # Estado de bienvenida: orbe + saludo, y los chips de sugerencias arriba del input.
+    render_hero()
+    chip = suggestion_chips(EXAMPLES)
+    if chip:
+        st.session_state.pending = chip
+        st.rerun()
 
 if prompt:
     # Render del mensaje del usuario

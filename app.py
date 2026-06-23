@@ -25,6 +25,7 @@ from langchain_core.messages import AIMessage, HumanMessage  # noqa: E402
 from src import config  # noqa: E402
 from src.rag import build_chain  # noqa: E402
 from src.security import BLOCKED_MESSAGE, moderate  # noqa: E402
+from src.ui import inject_theme, render_hero, render_topbar  # noqa: E402
 
 # ----------------------------------------------------------------------------- #
 #  Configuración de página
@@ -36,12 +37,7 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-WELCOME = (
-    "¡Hola! Soy **Norte**, tu agente de onboarding de 30X 🧭\n\n"
-    "Respondo tus dudas sobre la organización usando solo los documentos internos. "
-    "Pregúntame lo que quieras — por ejemplo, qué hace cada área, qué herramientas "
-    "usamos o qué se espera de ti en tu primera semana."
-)
+inject_theme()
 
 EXAMPLES = [
     "¿Qué es 30X, quiénes lo fundaron y en qué países tiene presencia?",
@@ -117,17 +113,14 @@ with st.sidebar:
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-st.title("Norte 🧭")
-st.caption("Agente de onboarding de 30X — responde solo con los documentos internos.")
-
 if not st.session_state.messages:
-    with st.chat_message("assistant", avatar="🧭"):
-        st.markdown(WELCOME)
-
-for message in st.session_state.messages:
-    avatar = "🧭" if message["role"] == "assistant" else None
-    with st.chat_message(message["role"], avatar=avatar):
-        st.markdown(message["content"])
+    render_hero()
+else:
+    render_topbar()
+    for message in st.session_state.messages:
+        avatar = "🧭" if message["role"] == "assistant" else None
+        with st.chat_message(message["role"], avatar=avatar):
+            st.markdown(message["content"])
 
 
 # ----------------------------------------------------------------------------- #

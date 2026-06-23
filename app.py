@@ -9,6 +9,8 @@ La lógica de grounding (RF-01) y escalado (RF-03) vive en src/.
 from __future__ import annotations
 
 import os
+import re
+import time
 
 import streamlit as st
 
@@ -25,7 +27,14 @@ from langchain_core.messages import AIMessage, HumanMessage  # noqa: E402
 from src import config  # noqa: E402
 from src.rag import build_chain  # noqa: E402
 from src.security import BLOCKED_MESSAGE, moderate  # noqa: E402
-from src.ui import inject_theme, render_hero, render_topbar, suggestion_chips  # noqa: E402
+from src.ui import (  # noqa: E402
+    CURSOR_HTML,
+    TYPING_HTML,
+    inject_theme,
+    render_hero,
+    render_topbar,
+    suggestion_chips,
+)
 
 # ----------------------------------------------------------------------------- #
 #  Configuración de página
@@ -147,17 +156,31 @@ if prompt:
             try:
                 chain = get_chain()
                 sources: list = []
+                placeholder = st.empty()
 
-                def stream():
-                    for chunk in chain.stream(
-                        {"input": prompt, "chat_history": chat_history}
-                    ):
-                        if "context" in chunk and not sources:
-                            sources.extend(chunk["context"])
-                        if "answer" in chunk:
-                            yield chunk["answer"]
+                # 1) Mientras carga (contextualiza + recupera): puntitos "escribiendo…"
+                placeholder.markdown(TYPING_HTML, unsafe_allow_html=True)
 
-                answer = st.write_stream(stream())
+                # 2) Cuando llegan los tokens: el texto se revela palabra por palabra
+                #    (Gemini manda chunks gruesos; re-troceamos para un "escribiendo" suave).
+                answer = ""
+                for chunk in chain.stream(
+                    {"input": prompt, "chat_history": chat_history}
+                ):
+                    if "context" in chunk and not sources:
+                        sources.extend(chunk["context"])
+                    piece = chunk.get("answer")
+                    if not piece:
+                        continue
+                    for token in re.split(r"(\s+)", piece):
+                        if not token:
+                            continue
+                        answer += token
+                        placeholder.markdown(answer + CURSOR_HTML, unsafe_allow_html=True)
+                        if token.strip():
+                            time.sleep(0.012)
+
+                placeholder.markdown(answer)  # respuesta final, sin cursor
                 if config.SHOW_SOURCES:
                     render_sources(sources)
             except Exception as exc:  # noqa: BLE001

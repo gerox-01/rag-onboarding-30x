@@ -147,6 +147,22 @@ a{ color:var(--neon) !important; }
   -webkit-backdrop-filter:var(--glass-blur);
 }
 
+/* ---------- Indicador "escribiendo…" + cursor de streaming ---------- */
+.norte-typing{ display:inline-flex; gap:5px; align-items:center; padding:.25rem 0; }
+.norte-typing span{
+  width:8px; height:8px; border-radius:50%; background:var(--neon);
+  box-shadow:0 0 8px var(--glow); animation:norteBlink 1.2s infinite ease-in-out;
+}
+.norte-typing span:nth-child(2){ animation-delay:.2s; }
+.norte-typing span:nth-child(3){ animation-delay:.4s; }
+@keyframes norteBlink{ 0%,80%,100%{ opacity:.3; transform:translateY(0) } 40%{ opacity:1; transform:translateY(-3px) } }
+.norte-cursor{
+  display:inline-block; width:7px; height:1.05em; background:var(--neon);
+  margin-left:3px; border-radius:2px; vertical-align:-2px;
+  box-shadow:0 0 8px var(--glow); animation:norteCursor 1s steps(2) infinite;
+}
+@keyframes norteCursor{ 0%,100%{ opacity:1 } 50%{ opacity:0 } }
+
 #MainMenu, footer{ visibility:hidden; }
 </style>
 """
@@ -166,6 +182,10 @@ _TOPBAR_HTML = """
   <b>Norte</b><span>· onboarding 30X</span>
 </div>
 """
+
+# Indicador de "escribiendo…" (mientras carga) y cursor de streaming (mientras responde).
+TYPING_HTML = '<div class="norte-typing"><span></span><span></span><span></span></div>'
+CURSOR_HTML = '<span class="norte-cursor"></span>'
 
 
 def inject_theme() -> None:

@@ -1,0 +1,18 @@
+# --- App ---
+streamlit>=1.40,<2
+
+# --- LangChain core + Google Gemini ---
+langchain>=0.3,<0.4
+langchain-core>=0.3,<0.4
+langchain-community>=0.3,<0.4
+langchain-google-genai>=2.0,<3
+langchain-text-splitters>=0.3,<0.4
+
+# --- Vector store ---
+faiss-cpu>=1.9
+
+# --- PDF parsing (text + tables) ---
+pdfplumber>=0.11
+
+# --- Config ---
+python-dotenv>=1.0
